@@ -1,5 +1,9 @@
 // 2026 한국 급여/노동 계산 로직 (추정치, 참고용)
-const R = { np: 0.0475, hi: 0.03595, ltc: 0.1314, ei: 0.009, npMax: 6590000, npMin: 410000, minWage: 10320 };
+const RATES={
+ 2026:{y:2026,np:0.0475,hi:0.03595,ltc:0.1314,ei:0.009,npMax:6590000,npMin:410000,minWage:10320,ueUpper:68100},
+ 2027:{y:2027,np:0.05,hi:0.03595,ltc:0.139,ei:0.009,npMax:6590000,npMin:410000,minWage:10700,ueUpper:68100}};
+let R=RATES[2026];
+function setYear(y){R=RATES[y]||RATES[2026];return R}
 function earnedDeduction(g){
   let d;
   if (g<=5e6) d=g*0.7; else if (g<=15e6) d=3.5e6+(g-5e6)*0.4;
@@ -46,7 +50,7 @@ function weekly({wage,hours,days=5}){
   return {weeklyHolidayHours:wh, weeklyPay:pay, monthHours, monthly:Math.round(wage*monthHours), belowMin:wage<R.minWage};
 }
 function unemployment({age50=false,years,wage3m,days3m=92}){
-  const avg=wage3m/days3m; let daily=Math.min(Math.max(avg*0.6,R.minWage*0.8*8),68100);
+  const avg=wage3m/days3m; const lower=R.minWage*0.8*8, upper=Math.max(R.ueUpper,lower); let daily=Math.min(Math.max(avg*0.6,lower),upper);
   daily=Math.floor(daily);
   const t=age50?[120,180,210,240,270]:[120,150,180,210,240];
   const i=years<1?0:years<3?1:years<5?2:years<10?3:4;
@@ -55,4 +59,4 @@ function unemployment({age50=false,years,wage3m,days3m=92}){
 }
 function hourly({wage,hours=40}){const wh=Math.min(hours,40)/40*8;const mh=Math.round((hours+wh)*365/7/12);return {monthHours:mh,monthly:Math.round(wage*mh),annual:Math.round(wage*mh*12)};}
 function fromMonthly({monthly,hours=40}){const wh=Math.min(hours,40)/40*8;const mh=Math.round((hours+wh)*365/7/12);return {hourly:Math.round(monthly/mh),monthHours:mh,belowMin:monthly/mh<R.minWage};}
-if(typeof module!=='undefined') module.exports={salary,severance,weekly,unemployment,hourly,fromMonthly,R};
+if(typeof module!=='undefined') module.exports={RATES,setYear,salary,severance,weekly,unemployment,hourly,fromMonthly,R};
