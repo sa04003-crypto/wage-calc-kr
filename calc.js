@@ -42,7 +42,17 @@ function severance({start,end,wage3m,bonus=0,leave=0}){
 function weekly({wage,hours,days=5}){
   const wh = hours>=15 ? Math.min(hours,40)/40*8 : 0;
   const pay=Math.round(wage*wh);
-  const monthHours=(hours+wh)*365/7/12;
-  return {weeklyHolidayHours:wh, weeklyPay:pay, monthHours:Math.round(monthHours*100)/100, monthly:Math.round(wage*monthHours), belowMin:wage<R.minWage};
+  const monthHours=Math.round((hours+wh)*365/7/12);
+  return {weeklyHolidayHours:wh, weeklyPay:pay, monthHours, monthly:Math.round(wage*monthHours), belowMin:wage<R.minWage};
 }
-if(typeof module!=='undefined') module.exports={salary,severance,weekly,R};
+function unemployment({age50=false,years,wage3m,days3m=92}){
+  const avg=wage3m/days3m; let daily=Math.min(Math.max(avg*0.6,R.minWage*0.8*8),68100);
+  daily=Math.floor(daily);
+  const t=age50?[120,180,210,240,270]:[120,150,180,210,240];
+  const i=years<1?0:years<3?1:years<5?2:years<10?3:4;
+  const d=years<0.5?0:t[i];
+  return {avg:Math.round(avg),daily,days:d,total:daily*d};
+}
+function hourly({wage,hours=40}){const wh=Math.min(hours,40)/40*8;const mh=Math.round((hours+wh)*365/7/12);return {monthHours:mh,monthly:Math.round(wage*mh),annual:Math.round(wage*mh*12)};}
+function fromMonthly({monthly,hours=40}){const wh=Math.min(hours,40)/40*8;const mh=Math.round((hours+wh)*365/7/12);return {hourly:Math.round(monthly/mh),monthHours:mh,belowMin:monthly/mh<R.minWage};}
+if(typeof module!=='undefined') module.exports={salary,severance,weekly,unemployment,hourly,fromMonthly,R};

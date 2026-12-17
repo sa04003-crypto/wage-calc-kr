@@ -22,6 +22,23 @@ tb.innerHTML=[['월급(세전)',r.monthly],['국민연금',r.np],['건강보험'
 `function run(){const r=severance({start:start.value,end:end.value,wage3m:+w.value,bonus:+b.value,leave:+l.value});
 const f=n=>n.toLocaleString('ko-KR')+'원';net.textContent=r.eligible?f(r.pay):'지급 대상 아님 (1년 미만)';
 tb.innerHTML=[['재직일수',r.days+'일'],['최근 3개월 일수',r.d3+'일'],['1일 평균임금',f(r.avg)]].map(a=>'<tr><td>'+a[0]+'</td><td>'+a[1]+'</td></tr>').join('');out.hidden=false}run();`],
+['unemployment.html','2026 실업급여 계산기 (구직급여 하루 금액·수급기간)','퇴사 전 3개월 급여와 고용보험 가입기간으로 2026년 실업급여 1일 금액, 소정급여일수, 총 수령액을 계산합니다.','실업급여(구직급여) 계산기',`
+<label>퇴사 전 3개월 급여 총액 (원, 세전)</label><input id="w" type="number" value="9000000">
+<label>고용보험 가입기간 (년, 예: 2.5)</label><input id="y" type="number" value="3" step="0.1">
+<label><input id="a" type="checkbox" style="width:auto"> 만 50세 이상 또는 장애인</label>
+<button onclick="run()">계산하기</button></div><div class="card" id="out" hidden><div>예상 실업급여 총액</div><div class="big" id="net"></div><table id="tb"></table>`,
+`<h2>계산 기준</h2><p>구직급여 1일 금액 = 퇴직 전 평균임금의 60%. 상한액은 1일 68,100원, 하한액은 최저임금의 80%×8시간인 66,048원입니다(2026년 기준). 소정급여일수는 나이와 가입기간에 따라 120~270일입니다. 이직일 전 18개월 중 피보험단위기간 180일 이상 등 수급 요건과 실제 지급액은 고용센터 판단에 따릅니다. 퇴사 사유가 비자발적이어야 합니다.</p>`,
+`function run(){const r=unemployment({age50:a.checked,years:+y.value,wage3m:+w.value});const f=n=>n.toLocaleString('ko-KR')+'원';net.textContent=f(r.total);
+tb.innerHTML=[['1일 평균임금',f(r.avg)],['구직급여 1일 금액',f(r.daily)],['소정급여일수',r.days+'일']].map(x=>'<tr><td>'+x[0]+'</td><td>'+x[1]+'</td></tr>').join('');out.hidden=false}run();`],
+['hourly.html','시급 월급 환산 계산기 (2026 주휴수당 포함)','시급을 월급·연봉으로, 월급을 시급으로 바로 환산합니다. 주휴수당 포함, 2026 최저임금 비교.','시급 ↔ 월급 환산 계산기',`
+<label>시급 (원)</label><input id="wage" type="number" value="10320">
+<label>주 근무시간</label><input id="hours" type="number" value="40">
+<button onclick="run()">시급 → 월급 환산</button>
+<label>월급으로 시급 구하기 (원)</label><input id="mo" type="number" value="2500000">
+<button onclick="run2()">월급 → 시급 환산</button></div><div class="card" id="out" hidden><div class="big" id="net"></div><table id="tb"></table>`,
+`<h2>계산 기준</h2><p>월 환산시간 = (주 근무시간 + 주휴시간) × 365 ÷ 7 ÷ 12. 주 40시간이면 월 209시간입니다. 2026년 최저임금 10,320원 기준 월급은 약 2,156,880원입니다. 주 15시간 미만은 주휴수당이 없어 실제 값과 다를 수 있습니다.</p>`,
+`const f=n=>n.toLocaleString('ko-KR')+'원';function run(){const r=hourly({wage:+wage.value,hours:+hours.value});net.textContent='월 '+f(r.monthly);tb.innerHTML='<tr><td>월 환산시간</td><td>'+r.monthHours+'시간</td></tr><tr><td>연봉 환산</td><td>'+f(r.annual)+'</td></tr>';out.hidden=false}
+function run2(){const r=fromMonthly({monthly:+mo.value,hours:+hours.value});net.textContent='시급 '+f(r.hourly);tb.innerHTML='<tr><td>월 환산시간</td><td>'+r.monthHours+'시간</td></tr><tr><td>최저임금(10,320원) 대비</td><td>'+(r.belowMin?'미달':'충족')+'</td></tr>';out.hidden=false}run();`],
 ['weekly.html','주휴수당 계산기 (2026 최저임금 월급 환산)','시급과 주 근무시간으로 주휴수당과 월 환산 급여를 계산합니다. 2026 최저임금 10,320원 기준 비교.','주휴수당 계산기',`
 <label>시급 (원)</label><input id="wage" type="number" value="10320" inputmode="numeric">
 <label>주 근무시간 (시간)</label><input id="hours" type="number" value="40">
@@ -31,13 +48,15 @@ tb.innerHTML=[['재직일수',r.days+'일'],['최근 3개월 일수',r.d3+'일']
 const f=n=>n.toLocaleString('ko-KR')+'원';net.textContent=f(r.monthly);
 tb.innerHTML=[['주휴시간',r.weeklyHolidayHours+'시간'],['주휴수당(주)',f(r.weeklyPay)],['월 환산시간',r.monthHours+'시간']].map(a=>'<tr><td>'+a[0]+'</td><td>'+a[1]+'</td></tr>').join('');
 warn.textContent=r.belowMin?'⚠ 입력한 시급이 2026년 최저임금(10,320원)보다 낮습니다.':'';out.hidden=false}run();`]];
-const nav='<nav><a href="index.html">연봉 실수령액</a><a href="severance.html">퇴직금</a><a href="weekly.html">주휴수당</a></nav>';
+const nav='<nav><a href="index.html">연봉 실수령액</a><a href="severance.html">퇴직금</a><a href="weekly.html">주휴수당</a><a href="unemployment.html">실업급여</a><a href="hourly.html">시급환산</a><a href="guide-insurance.html">4대보험 가이드</a></nav>';
 const foot='<footer>본 사이트의 계산 결과는 참고용이며 법적 효력이 없습니다. · <a href="privacy.html">개인정보처리방침</a> · <a href="about.html">소개</a></footer>';
 const AD=process.env.ADSENSE?`<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${process.env.ADSENSE}" crossorigin="anonymous"></script>`:'';
 for(const [f,t,d,h,form,expl,js] of pages){
 fs.writeFileSync(f,`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${t}</title><meta name="description" content="${d}"><link rel="canonical" href="${BASE}/${f==='index.html'?'':f}"><meta property="og:title" content="${t}"><meta property="og:description" content="${d}"><link rel="stylesheet" href="style.css">${AD}</head><body><header><a href="index.html">월급·노동 계산기 2026</a>${nav}</header><main><h1>${h}</h1><div class="card">${form}</div><div class="card ad"></div><div class="card">${expl}</div></main>${foot}<script src="calc.js"></script><script>${js}</script></body></html>`);}
 const simple=(f,t,body)=>fs.writeFileSync(f,`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${t}</title><link rel="stylesheet" href="style.css"></head><body><header><a href="index.html">월급·노동 계산기 2026</a>${nav}</header><main><div class="card"><h1>${t}</h1>${body}</div></main>${foot}</body></html>`);
+simple('guide-insurance.html','2026년 4대보험 요율 총정리 (근로자 부담분)','<p>2026년 근로자 부담 요율입니다.</p><table><tr><td>국민연금</td><td>4.75% (총 9.5%, 기준소득월액 41만~659만원)</td></tr><tr><td>건강보험</td><td>3.595% (총 7.19%)</td></tr><tr><td>장기요양보험</td><td>건강보험료의 13.14%</td></tr><tr><td>고용보험</td><td>0.9%</td></tr></table><p>예: 월 과세급여 300만원이면 국민연금 133,000원, 건강보험 100,660원, 장기요양 13,220원, 고용보험 25,190원입니다. 산재보험은 전액 사업주가 부담합니다. 국민연금 요율은 2033년까지 매년 0.5%p씩 올라 13%가 됩니다. 내 월급으로 직접 계산하려면 <a href="index.html">연봉 실수령액 계산기</a>를 이용하세요.</p>');
+simple('guide-minwage.html','2026년 최저임금 총정리 (시급 10,320원)','<p>2026년 최저임금은 시급 <b>10,320원</b>입니다. 주 40시간(월 209시간) 기준 월 환산액은 약 2,156,880원이며, 주휴수당이 포함된 금액입니다. 주 15시간 이상 일하면 주휴수당을 받을 수 있습니다. <a href="hourly.html">시급 월급 환산 계산기</a>와 <a href="weekly.html">주휴수당 계산기</a>로 내 급여가 최저임금 이상인지 확인하세요. 구직급여 하한액도 최저임금의 80%×8시간인 66,048원으로 연동됩니다. <a href="unemployment.html">실업급여 계산기</a>도 확인해 보세요.</p>');
 simple('about.html','소개','<p>2026년 기준 한국 급여·노동 관련 계산기를 무료로 제공합니다. 입력값은 브라우저에서만 계산되며 서버로 전송되지 않습니다.</p>');
 simple('privacy.html','개인정보처리방침','<p>이 사이트는 회원가입이 없으며 계산기에 입력한 값을 수집·저장하지 않습니다. 광고 및 통계 목적으로 Google 등 제3자가 쿠키를 사용할 수 있으며, 이용자는 브라우저 설정에서 쿠키를 거부할 수 있습니다.</p>');
-fs.writeFileSync('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['','severance.html','weekly.html','about.html'].map(p=>`<url><loc>${BASE}/${p}</loc></url>`).join('')+'</urlset>');
+fs.writeFileSync('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['','severance.html','weekly.html','unemployment.html','hourly.html','guide-insurance.html','guide-minwage.html','about.html'].map(p=>`<url><loc>${BASE}/${p}</loc></url>`).join('')+'</urlset>');
 fs.writeFileSync('robots.txt',`User-agent: *\nAllow: /\nSitemap: ${BASE}/sitemap.xml\n`);
