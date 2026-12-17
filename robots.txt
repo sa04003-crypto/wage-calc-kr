@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sa04003-crypto.github.io/whiting/sitemap.xml
