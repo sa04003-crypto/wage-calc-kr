@@ -59,4 +59,5 @@ function unemployment({age50=false,years,wage3m,days3m=92}){
 }
 function hourly({wage,hours=40}){const wh=Math.min(hours,40)/40*8;const mh=Math.round((hours+wh)*365/7/12);return {monthHours:mh,monthly:Math.round(wage*mh),annual:Math.round(wage*mh*12)};}
 function fromMonthly({monthly,hours=40}){const wh=Math.min(hours,40)/40*8;const mh=Math.round((hours+wh)*365/7/12);return {hourly:Math.round(monthly/mh),monthHours:mh,belowMin:monthly/mh<R.minWage};}
-if(typeof module!=='undefined') module.exports={RATES,setYear,salary,severance,weekly,unemployment,hourly,fromMonthly,R};
+function freelancer({amount}){const tax=Math.floor(amount*0.03/10)*10, local=Math.floor(amount*0.003/10)*10;return {tax,local,net:amount-tax-local};}
+if(typeof module!=='undefined') module.exports={freelancer,RATES,setYear,salary,severance,weekly,unemployment,hourly,fromMonthly,R};

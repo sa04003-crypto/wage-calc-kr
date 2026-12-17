@@ -1,0 +1,10 @@
+const assert=require('assert');const c=require('./calc.js');
+c.setYear(2027);assert.strictEqual(c.hourly({wage:10700}).monthly,2236300,'2027 min wage monthly');
+assert.strictEqual(c.unemployment({years:3,wage3m:9e6}).daily,68480,'2027 floor beats ceiling');
+assert.strictEqual(c.salary({annual:36e6}).np,140000,'2027 NP 5%');
+c.setYear(2026);assert.strictEqual(c.hourly({wage:10320}).monthly,2156880);
+assert.strictEqual(c.unemployment({years:3,wage3m:9e6}).daily,66048);
+assert.strictEqual(c.salary({annual:36e6}).np,133000);
+assert.strictEqual(c.severance({start:'2025-01-01',end:'2025-06-30',wage3m:9e6}).pay,0,'under 1 year');
+assert.strictEqual(c.freelancer({amount:1e6}).net,967000,'3.3%');
+console.log('all tests passed');
